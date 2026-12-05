@@ -23,7 +23,7 @@ def seed_everything(seed):
 def contrastive_loss(descriptors, labels, margin=0.5):
     """TODO: implement the project's contrastive objective and return a scalar loss."""
     """Pairwise cosine-similarity contrastive loss over all pairs in the batch."""
-    descriptors = torch.nn.functional.normalize(descriptors.float(), p=2, dim=1) """Converts descriptors from loat16 to float 32""" 
+    descriptors = torch.nn.functional.normalize(descriptors.float(), p=2, dim=1) # Converts descriptors from loat16 to float 32
     sim_matrix = descriptors @ descriptors.T  # [N, N], cosine similarity in [-1, 1] 
 """ The previous line calculates the matrix multiplication"""
     n = descriptors.size(0)
