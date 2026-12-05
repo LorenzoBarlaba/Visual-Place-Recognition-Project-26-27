@@ -25,11 +25,11 @@ def contrastive_loss(descriptors, labels, margin=0.5):
     """Pairwise cosine-similarity contrastive loss over all pairs in the batch."""
     descriptors = torch.nn.functional.normalize(descriptors.float(), p=2, dim=1) # Converts descriptors from loat16 to float 32
     sim_matrix = descriptors @ descriptors.T  # [N, N], cosine similarity in [-1, 1] 
-""" The previous line calculates the matrix multiplication"""
+    """ The previous line calculates the matrix multiplication"""
     n = descriptors.size(0)
     eye_mask = torch.eye(n, dtype=torch.bool, device=descriptors.device) 
     same_place = labels.unsqueeze(0) == labels.unsqueeze(1)
-""" eye_mask and same_place create two mask to separate positive couples from negative ones"""
+    """ eye_mask and same_place create two mask to separate positive couples from negative ones"""
     pos_mask = same_place & ~eye_mask
     neg_mask = ~same_place
 
