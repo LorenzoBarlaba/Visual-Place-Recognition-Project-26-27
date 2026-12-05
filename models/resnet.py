@@ -36,14 +36,27 @@ class ResNetDescriptor(torch.nn.Module):
         self.aggregation = aggregation
         for parameter in self.backbone.parameters():
             parameter.requires_grad_(backbone_training == "full")
-
+        self.p = torch.nn.Parameter(torch.ones(1) * 3.0)
     def forward(self, images):
         features = self.extract_features(images)
         descriptors = self.pool_features(features)
         return F.normalize(descriptors.flatten(1), p=2, dim=1)
 
     def extract_features(self, images):
-        """Return the required spatial feature map from the ResNet backbone."""
+        """Return the required spatial feature map from the ResNet backbone (cropped at conv4 / layer3).
+        This is the FIRST TODO written on the README file (Student implementation tasks). The objective is to cut the backbone
+        and use only 3 layers"""
+        x = self.backbone.conv1(images)
+        x = self.backbone.bn1(x)
+        x = self.backbone.relu(x)
+        x = self.backbone.maxpool(x)
+
+        x = self.backbone.layer1(x)
+        x = self.backbone.layer2(x)
+        x = self.backbone.layer3(x)
+        return x
+        """EXPLANATION: In the classic ResNet there will be 4 layers; but that will reduce too much the output dimensions (7X7);
+        Instead we stop at the layer 3 so the final dimension will be 14X14."""
         raise NotImplementedError(
             "Implement the required ResNet truncation and return its feature map."
         )
@@ -55,7 +68,18 @@ class ResNetDescriptor(torch.nn.Module):
         return self.gem_pool(features)
 
     def gem_pool(self, features):
-        """TODO: implement GeM pooling and return shape [batch, channels, 1, 1]."""
+        """Implement GeM pooling and return shape [batch, channels, 1, 1].
+        This is the SECOND TODO written on the README file (Student implementation tasks). The gem_pool compress the original
+        feature map (dimensions: [batch, channels, H,W], in case of ResNet18 H=W=14 channels=256) into a single vector 
+        of dimensions [batch,channels, 1,1]"""
+        p = self.p.clamp(min=1.0) """Stops the gradient from becoming lower than 1 when descending"""
+        x = features.clamp(min=1e-6).pow(p) """It imposes the lowest value assigned to the gradient (1e-6) because after the ReLU of ResNet, some can go to zero"""
+        x = F.avg_pool2d(x, kernel_size=x.shape[-2:]) """It reduces the dimensions from [B, C, H, W] to [B, C, 1, 1]"""
+        return x.pow(1.0 / p)
+        """EXPLANATION: In VPR this is done to reassume the whole image in a lower dimension, in this way
+        the COMPARISON TO FIND THE QUERY is faster. The GeM (Generalized Mean Pooling) is a method that introduces
+        a parameters p which allows the model to focuses on more significant objects (like the buildings) 
+        and ignores noises (like the sky and the peoples)"""
         raise NotImplementedError("Students should implement GeM pooling.")
 
     def train(self, mode=True):
