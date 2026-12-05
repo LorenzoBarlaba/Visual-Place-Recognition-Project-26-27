@@ -72,9 +72,10 @@ class ResNetDescriptor(torch.nn.Module):
         This is the SECOND TODO written on the README file (Student implementation tasks). The gem_pool compress the original
         feature map (dimensions: [batch, channels, H,W], in case of ResNet18 H=W=14 channels=256) into a single vector 
         of dimensions [batch,channels, 1,1]"""
-        p = self.p.clamp(min=1.0) """Stops the gradient from becoming lower than 1 when descending"""
-        x = features.clamp(min=1e-6).pow(p) """It imposes the lowest value assigned to the gradient (1e-6) because after the ReLU of ResNet, some can go to zero"""
-        x = F.avg_pool2d(x, kernel_size=x.shape[-2:]) """It reduces the dimensions from [B, C, H, W] to [B, C, 1, 1]"""
+        p = self.p.clamp(min=1.0) # Stops the gradient from becoming lower than 1 when descending
+        x = features.clamp(min=1e-6).pow(p) # It imposes the lowest value assigned to p (1e-6) so the gradient is not too low 
+        # because after the ReLU of ResNet, some can go to zero
+        x = F.avg_pool2d(x, kernel_size=x.shape[-2:]) # It reduces the dimensions from [B, C, H, W] to [B, C, 1, 1]
         return x.pow(1.0 / p)
         """EXPLANATION: In VPR this is done to reassume the whole image in a lower dimension, in this way
         the COMPARISON TO FIND THE QUERY is faster. The GeM (Generalized Mean Pooling) is a method that introduces
