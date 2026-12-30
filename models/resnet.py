@@ -11,7 +11,7 @@ class ResNetDescriptor(torch.nn.Module):
         aggregation="gem",
         pretrained=False,
         backbone_training="full",
-        backbone_name="resnet50",
+        backbone_name="resnet18",
     ):
         super().__init__()
         if backbone_training not in {"frozen", "full"}:
