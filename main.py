@@ -69,7 +69,7 @@ def main(argv=None):
     if checkpoint is not None:
         if "backbone_training" not in checkpoint or "model_state_dict" not in checkpoint:
             raise ValueError("The checkpoint is missing model or backbone metadata.")
-        aggregation = checkpoint.get("aggregation_method", "gem")
+        aggregation = checkpoint.get("aggregation", "gem")
         tuned = ResNetDescriptor(
             aggregation,
             backbone_training=checkpoint["backbone_training"],
