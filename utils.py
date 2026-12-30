@@ -62,6 +62,7 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
         "seed": args.seed,
         "backbone_training": args.backbone_training,
         "backbone": args.backbone,
+        "aggregation_method": args.aggregation,
         "similarity_margin": args.similarity_margin,
         "training_split_hash": getattr(args, "training_split_hash", None),
         "training_config": {
