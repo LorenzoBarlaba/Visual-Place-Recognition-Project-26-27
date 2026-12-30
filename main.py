@@ -79,7 +79,7 @@ def main(argv=None):
         models_to_evaluate.append(
             (
                 f"GSV-XS {backbone_name} "
-                f"+ {'GeM' if aggregation == 'gem' else 'GAP'} "
+                f"+ {aggregation} "
                 f"({checkpoint['backbone_training']} backbone)",
                 tuned,
             )
