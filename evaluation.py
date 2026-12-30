@@ -60,6 +60,7 @@ def recall_at_n(
         return_distance=False,
     )
     no_positive_queries = sum(len(indices) == 0 for indices in positives)
+    valid_queries= len(query_paths)- no_positive_queries
     k = min(max(RECALL_VALUES), len(database_paths))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     database = torch.from_numpy(database_descriptors).to(device)
@@ -71,10 +72,16 @@ def recall_at_n(
             predictions = (query_batch @ database.T).topk(k, dim=1).indices.cpu().numpy()
             for offset, ranked_indices in enumerate(predictions):
                 positive_indices = positives[start + offset]
+                if len(positive_indices) == 0:
+                    continue
                 for value_index, recall_value in enumerate(RECALL_VALUES):
                     if np.intersect1d(ranked_indices[:recall_value], positive_indices).size:
                         hits[value_index] += 1
-    recalls = (hits / len(query_paths) * 100).round(2).tolist()
+    if valid_queries == 0:
+        recalls = [0.0]*len(RECALL_VALUES)
+    else:
+        recalls = (hits / valid_queries * 100).round(2).tolist()
+    
     return {
         **{
             f"R@{value}": recall
@@ -82,6 +89,7 @@ def recall_at_n(
         },
         "queries": len(query_paths),
         "queries_without_positives": int(no_positive_queries),
+        "valid_queries": int(valid_queries),
         "positive_distance_threshold_m": threshold,
     }
 
