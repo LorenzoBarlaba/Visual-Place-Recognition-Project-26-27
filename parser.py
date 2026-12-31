@@ -37,7 +37,7 @@ def parse_args(argv=None):
         default="full",
         help="freeze the backbone or fine-tune all its parameters",
     )
-    parser.add_argument("--aggregation", choices=("avg","gem"),default= "gem",help= "Decides which type of aggregation")
+    parser.add_argument("--aggregation", choices=("avg","gem",'salad'),default= "gem",help= "Decides which type of aggregation") #Here I added 'salad'
     parser.add_argument(
         "--similarity-margin",
         type=float,
