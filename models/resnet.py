@@ -18,7 +18,7 @@ class ResNetDescriptor(torch.nn.Module):
         if backbone_training not in {"frozen", "full"}:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
         #if aggregation not in {"gem", "avg"}:
-        if aggregation not in {"gem", "avg", "salad"}
+        if aggregation not in {"gem", "avg", "salad"}:
             raise ValueError(f"Unsupported aggregation: {aggregation}")
 
         if backbone_name == "resnet50":
