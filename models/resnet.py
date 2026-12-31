@@ -2,7 +2,7 @@
 
 import torch
 import torch.nn.functional as F
-#from torchvision import models
+from torchvision import models
 from .salad import SALAD 
 
 
