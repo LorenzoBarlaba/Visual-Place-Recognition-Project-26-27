@@ -2,7 +2,8 @@
 
 import torch
 import torch.nn.functional as F
-from torchvision import models
+#from torchvision import models
+from .salad import SALAD 
 
 
 class ResNetDescriptor(torch.nn.Module):
@@ -16,17 +17,20 @@ class ResNetDescriptor(torch.nn.Module):
         super().__init__()
         if backbone_training not in {"frozen", "full"}:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
-        if aggregation not in {"gem", "avg"}:
+        #if aggregation not in {"gem", "avg"}:
+        if aggregation not in {"gem", "avg", "salad"}
             raise ValueError(f"Unsupported aggregation: {aggregation}")
 
         if backbone_name == "resnet50":
             weights = models.ResNet50_Weights.IMAGENET1K_V2 if pretrained else None
             resnet = models.resnet50(weights=weights)
-            self.output_dim = 1024
+            #self.output_dim = 1024
+            backbone_channels = 1024
         elif backbone_name == "resnet18":
             weights = models.ResNet18_Weights.DEFAULT if pretrained else None
             resnet = models.resnet18(weights=weights)
-            self.output_dim = 256
+            #self.output_dim = 256
+            backbone_channels = 256
         else:
             raise ValueError(f"Unsupported backbone: {backbone_name}")
 
@@ -36,7 +40,16 @@ class ResNetDescriptor(torch.nn.Module):
         self.aggregation = aggregation
         for parameter in self.backbone.parameters():
             parameter.requires_grad_(backbone_training == "full")
-        self.p = torch.nn.Parameter(torch.ones(1) * 3.0)
+        #self.p = torch.nn.Parameter(torch.ones(1) * 3.0)
+
+        if self.aggregation == "salad":
+            self.salad = SALAD(num_channels=backbone_channels)
+            self.output_dim = self.salad.output_dim
+        else:
+            self.output_dim = backbone_channels
+            self.p = torch.nn.Parameter(torch.ones(1) * 3.0)
+
+
     def forward(self, images):
         features = self.extract_features(images)
         descriptors = self.pool_features(features)
@@ -65,6 +78,10 @@ class ResNetDescriptor(torch.nn.Module):
         """Aggregate a spatial feature map into one vector per image."""
         if self.aggregation == "avg":
             return F.adaptive_avg_pool2d(features, 1)
+        #Here I add another if cycle
+        if self.aggregation== 'salad':
+            return self.salad(features)
+            
         return self.gem_pool(features)
 
     def gem_pool(self, features):
