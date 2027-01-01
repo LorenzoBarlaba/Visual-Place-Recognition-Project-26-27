@@ -97,12 +97,22 @@ def train(args, device):
         backbone_training=args.backbone_training,
         backbone_name=args.backbone,
     ).to(device)
-    optimizer = torch.optim.SGD(
-        (parameter for parameter in model.parameters() if parameter.requires_grad),
-        lr=args.learning_rate,
-        momentum=0.9,
-        weight_decay=args.weight_decay,
-    )
+    trainable_params = [
+        parameter for parameter in model.parameters() if parameter.requires_grad
+    ]
+    if args.optimizer == "adamw":
+        optimizer = torch.optim.AdamW(
+            trainable_params,
+            lr=args.learning_rate,
+            weight_decay=args.weight_decay,
+        )
+    else:
+        optimizer = torch.optim.SGD(
+            trainable_params,
+            lr=args.learning_rate,
+            momentum=0.9,
+            weight_decay=args.weight_decay,
+        )
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     start_epoch, best_recall = 1, -1.0
     checkpoint = None
@@ -126,6 +136,7 @@ def train(args, device):
                 "min_images_per_place": args.min_images_per_place,
                 "val_fraction": args.val_fraction,
                 "steps_per_epoch": args.steps_per_epoch,
+                "optimizer": args.optimizer,
                 "learning_rate": args.learning_rate,
                 "weight_decay": args.weight_decay,
                 "seed": args.seed,
@@ -242,6 +253,7 @@ def train(args, device):
                     "steps_per_epoch": args.steps_per_epoch,
                     "batch_size_places": args.batch_size,
                     "images_per_place": args.images_per_place,
+                    "optimizer": args.optimizer,
                     "learning_rate": args.learning_rate,
                     "weight_decay": args.weight_decay,
                     "seed": args.seed,
@@ -251,3 +263,4 @@ def train(args, device):
                 "best_validation_R@1": best_recall,
             },
         )
+
