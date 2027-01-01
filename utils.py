@@ -71,6 +71,7 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
             "min_images_per_place": args.min_images_per_place,
             "val_fraction": args.val_fraction,
             "steps_per_epoch": args.steps_per_epoch,
+            "optimizer": args.optimizer,
             "learning_rate": args.learning_rate,
             "weight_decay": args.weight_decay,
             "seed": args.seed,
@@ -83,3 +84,4 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
         checkpoint["cuda_rng_state"] = torch.cuda.get_rng_state_all()
     torch.save(checkpoint, temporary_path)
     temporary_path.replace(path)
+
